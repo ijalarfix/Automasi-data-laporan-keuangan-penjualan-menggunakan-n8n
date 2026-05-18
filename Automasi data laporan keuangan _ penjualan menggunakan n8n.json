@@ -1,0 +1,771 @@
+{
+  "name": "Automasi data laporan keuangan / penjualan menggunakan n8n",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "a9bea364-7bdf-43f4-86c8-e79518b8d055",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1zjNvLm9ccIcwDzjojCuFg22pNw04Aa-UG-wscbA2E7s",
+          "mode": "list",
+          "cachedResultName": "Dummy Keuangan 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zjNvLm9ccIcwDzjojCuFg22pNw04Aa-UG-wscbA2E7s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zjNvLm9ccIcwDzjojCuFg22pNw04Aa-UG-wscbA2E7s/edit#gid=0"
+        },
+        "combineFilters": "AND",
+        "options": {}
+      },
+      "id": "923e0e96-869e-457c-b797-e6ac938a23e8",
+      "name": "Data Sheet 1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "v0qSPso3Olv08I5K",
+          "name": "Google Sheets account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1izqkV5m3q8S-gWH7xMyI47jp7poeaJdzj5dujzcjiyU",
+          "mode": "list",
+          "cachedResultName": "Dummy Keuangan 2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1izqkV5m3q8S-gWH7xMyI47jp7poeaJdzj5dujzcjiyU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1840720130,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1izqkV5m3q8S-gWH7xMyI47jp7poeaJdzj5dujzcjiyU/edit#gid=1840720130"
+        },
+        "combineFilters": "AND",
+        "options": {}
+      },
+      "id": "7f4bcdda-d179-4788-b0dd-a00f6842fec4",
+      "name": "Data Sheet 2",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        0,
+        160
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "v0qSPso3Olv08I5K",
+          "name": "Google Sheets account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1bg5GKLjpnJo1rOrUoeG2WXPhZI-um1XhOKCyLPwErJM",
+          "mode": "list",
+          "cachedResultName": "Dummy Keuangan 3",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bg5GKLjpnJo1rOrUoeG2WXPhZI-um1XhOKCyLPwErJM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 257652098,
+          "mode": "list",
+          "cachedResultName": "Sheet3",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bg5GKLjpnJo1rOrUoeG2WXPhZI-um1XhOKCyLPwErJM/edit#gid=257652098"
+        },
+        "combineFilters": "AND",
+        "options": {}
+      },
+      "id": "4741655f-f4d6-4b05-bedc-0cfa7d75f23c",
+      "name": "Data Sheet 3",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        0,
+        352
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "v0qSPso3Olv08I5K",
+          "name": "Google Sheets account 5"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "76fa1253-141d-48fa-9e91-3b9ee3b74f40",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2,
+      "position": [
+        224,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nitems.forEach(item => {\n  if (item.json && item.json['ID Laporan']) {\n    // Tambahkan kolom \"Sumber\" berdasarkan ID awal\n    if (item.json['ID Laporan'].startsWith('REP')) {\n      item.json.Sumber = 'Sheet1';\n    } else if (item.json['ID Laporan'].startsWith('LAP')) {\n      item.json.Sumber = 'Sheet2';\n    } else {\n      item.json.Sumber = 'Unknown';\n    }\n  }\n});\n\nreturn items;\n"
+      },
+      "id": "9dafe84b-c62b-4441-99aa-4814a362957c",
+      "name": "Tambah Kolom Sumber",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "ID Laporan",
+        "options": {}
+      },
+      "id": "3cf8346a-c09d-471d-8f56-140c2d9dac9f",
+      "name": "Hapus Duplikat",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 1,
+      "position": [
+        688,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "18uH-O0xtuTlI4gXMkfngYF42UNlIyqx2wTVPGcqyYZg",
+          "mode": "list",
+          "cachedResultName": "Dummy Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18uH-O0xtuTlI4gXMkfngYF42UNlIyqx2wTVPGcqyYZg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18uH-O0xtuTlI4gXMkfngYF42UNlIyqx2wTVPGcqyYZg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID Laporan",
+              "displayName": "ID Laporan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Bulan",
+              "displayName": "Bulan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Produk",
+              "displayName": "Produk",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Wilayah",
+              "displayName": "Wilayah",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Penjualan (Unit)",
+              "displayName": "Penjualan (Unit)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Target (Unit)",
+              "displayName": "Target (Unit)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Pendapatan (IDR)",
+              "displayName": "Pendapatan (IDR)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Keterangan",
+              "displayName": "Keterangan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tanggal Laporan",
+              "displayName": "Tanggal Laporan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Sumber",
+              "displayName": "Sumber",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ba05bc71-e4a7-475c-b3b7-3eb11586fc1f",
+      "name": "Tulis ke Master Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        960,
+        80
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "v0qSPso3Olv08I5K",
+          "name": "Google Sheets account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const allInputs = $input.all();\n\nconst allRows = allInputs.flatMap(item => {\n  return Array.isArray(item.json) ? item.json : [item.json];\n});\n\nconst now = new Date();\nconst currentMonthName = now.toLocaleString('id-ID', { month: 'long' });\nconst currentYear = now.getFullYear();\n\nconst monthlyData = allRows.filter(row => {\n  return String(row.Bulan || '').toLowerCase() === currentMonthName.toLowerCase();\n});\n\nconst totalPenjualanUnit = monthlyData.reduce((sum, r) => {\n  return sum + Number(r['Penjualan (Unit)'] || 0);\n}, 0);\n\nconst totalPendapatan = monthlyData.reduce((sum, r) => {\n  return sum + Number(r['Pendapatan (IDR)'] || 0);\n}, 0);\n\nconst totalLaporan = monthlyData.length;\n\nconst laporan = {\n  Bulan: currentMonthName,\n  Tahun: currentYear,\n  Jumlah_Laporan: totalLaporan,\n  Total_Penjualan_Unit: totalPenjualanUnit,\n  Total_Pendapatan_IDR: totalPendapatan,\n  Rata_Rata_Penjualan_Per_Laporan:\n    totalLaporan > 0 ? (totalPenjualanUnit / totalLaporan).toFixed(2) : 0,\n  Rata_Rata_Pendapatan_Per_Laporan:\n    totalLaporan > 0 ? (totalPendapatan / totalLaporan).toFixed(2) : 0,\n  Sumber_Data: 'Sheet 1, Sheet 2, Sheet 3',\n  Terakhir_Diperbarui: new Date().toISOString()\n};\n\nreturn [{ json: laporan }];"
+      },
+      "id": "79332308-3fae-445f-a35e-fa94db41f230",
+      "name": "Generate Laporan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "18uH-O0xtuTlI4gXMkfngYF42UNlIyqx2wTVPGcqyYZg",
+          "mode": "list",
+          "cachedResultName": "Dummy Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18uH-O0xtuTlI4gXMkfngYF42UNlIyqx2wTVPGcqyYZg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1827893323,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18uH-O0xtuTlI4gXMkfngYF42UNlIyqx2wTVPGcqyYZg/edit#gid=1827893323"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Bulan",
+              "displayName": "Bulan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tahun",
+              "displayName": "Tahun",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Jumlah_Laporan",
+              "displayName": "Jumlah_Laporan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total_Penjualan_Unit",
+              "displayName": "Total_Penjualan_Unit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total_Pendapatan_IDR",
+              "displayName": "Total_Pendapatan_IDR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Rata_Rata_Penjualan_Per_Laporan",
+              "displayName": "Rata_Rata_Penjualan_Per_Laporan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Rata_Rata_Pendapatan_Per_Laporan",
+              "displayName": "Rata_Rata_Pendapatan_Per_Laporan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Sumber_Data",
+              "displayName": "Sumber_Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Terakhir_Diperbarui",
+              "displayName": "Terakhir_Diperbarui",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "fceac2d2-1b6d-4908-b7c8-1727164e222f",
+      "name": "Laporan Bulanan",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1392,
+        64
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "v0qSPso3Olv08I5K",
+          "name": "Google Sheets account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ambil semua item dari input (aman untuk semua mode)\nconst inputData = $input.all();\n\n// Ekstrak semua baris dari semua item\nconst allRows = inputData.flatMap(item =>\n  Array.isArray(item.json) ? item.json : [item.json]\n);\n\n// Proses tiap baris\nallRows.forEach(row => {\n  if (typeof row === 'object' && row !== null) {\n    if (row['ID Laporan']) row['ID Laporan'] = String(row['ID Laporan']).trim();\n    if (row.Bulan) row.Bulan = String(row.Bulan).trim();\n    if (row['Kategori Produk']) row['Kategori Produk'] = String(row['Kategori Produk']).trim();\n    if (row['Nama Produk']) row['Nama Produk'] = String(row['Nama Produk']).trim();\n\n    row['Jumlah Stok'] = parseFloat(row['Jumlah Stok']) || 0;\n    row['Penjualan Harian'] = parseFloat(row['Penjualan Harian']) || 0;\n    row['Harga Satuan (IDR)'] = parseFloat(row['Harga Satuan (IDR)']) || 0;\n    row['Total Penjualan (IDR)'] = parseFloat(row['Total Penjualan (IDR)']) || 0;\n  }\n});\n\n// Kembalikan sebagai daftar item terpisah\nreturn allRows.map(row => ({ json: row }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        352
+      ],
+      "id": "a7ad9969-942b-4e47-b11d-7b4ac278ab3f",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "ID Laporan",
+        "options": {}
+      },
+      "id": "ff5c0c6a-27cf-473e-af92-c1da6531570f",
+      "name": "Hapus Duplikat1",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 1,
+      "position": [
+        416,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ambil semua input (untuk aman di semua mode)\nconst inputData = $input.all();\n\n// Ekstrak semua baris\nconst allRows = inputData.flatMap(item =>\n  Array.isArray(item.json) ? item.json : [item.json]\n);\n\n// Transformasi setiap baris\nconst transformedRows = allRows.map(row => {\n  // Gabung Kategori + Nama Produk untuk kolom \"Produk\"\n  const produk = `${row['Kategori Produk'] || ''} ${row['Nama Produk'] || ''}`.trim();\n\n  // Buat objek baru dengan format Sheet 1 & 2\n  return {\n    'ID Laporan': row['ID Laporan'] ? String(row['ID Laporan']).trim() : '',\n    'Bulan': row.Bulan ? String(row.Bulan).trim() : '',\n    'Produk': produk,\n    'Wilayah': '-', // default, bisa diisi jika ada info wilayah\n    'Penjualan (Unit)': parseFloat(row['Penjualan Harian']) || 0,\n    'Target (Unit)': 0, // default, bisa diisi jika ada target\n    'Pendapatan (IDR)': parseFloat(row['Total Penjualan (IDR)']) || 0,\n    'Status': row['Karyawan Penanggung Jawab'] ? String(row['Karyawan Penanggung Jawab']).trim() : 'Tidak Diketahui',\n    'Keterangan': row['Catatan Status'] ? String(row['Catatan Status']).trim() : '',\n    'Tanggal Laporan': row.Bulan ? `${row.Bulan} 01, ${new Date().getFullYear()}` : ''\n  };\n});\n\n// Kembalikan sebagai array item terpisah\nreturn transformedRows.map(row => ({ json: row }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        352
+      ],
+      "id": "83ad8229-fafb-4142-b142-7d20b9fb8a15",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ambil semua input (untuk aman di semua mode)\nconst inputData = $input.all();\n\n// Ekstrak semua baris\nconst allRows = inputData.flatMap(item =>\n  Array.isArray(item.json) ? item.json : [item.json]\n);\n\n// Transformasi setiap baris\nconst transformedRows = allRows.map(row => {\n  // Gabung Kategori + Nama Produk untuk kolom \"Produk\"\n  const produk = `${row['Kategori Produk'] || ''} ${row['Nama Produk'] || ''}`.trim();\n\n  // Buat objek baru dengan format Sheet 1 & 2\n  return {\n    'ID Laporan': row['ID Laporan'] ? String(row['ID Laporan']).trim() : '',\n    'Bulan': row.Bulan ? String(row.Bulan).trim() : '',\n    'Produk': produk,\n    'Wilayah': '-', // default, bisa diisi jika ada info wilayah\n    'Penjualan (Unit)': parseFloat(row['Penjualan Harian']) || 0,\n    'Target (Unit)': 0, // default, bisa diisi jika ada target\n    'Pendapatan (IDR)': parseFloat(row['Total Penjualan (IDR)']) || 0,\n    'Status': row['Karyawan Penanggung Jawab'] ? String(row['Karyawan Penanggung Jawab']).trim() : 'Tidak Diketahui',\n    'Keterangan': row['Catatan Status'] ? String(row['Catatan Status']).trim() : '',\n    'Tanggal Laporan': row.Bulan ? `${row.Bulan} 01, ${new Date().getFullYear()}` : ''\n  };\n});\n\n// Kembalikan sebagai array item terpisah\nreturn transformedRows.map(row => ({ json: row }));\n"
+      },
+      "id": "8e62531a-27dc-4267-8d31-b05a888f3151",
+      "name": "Tambah Kolom Sumber1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "mergeByPosition",
+        "options": {}
+      },
+      "id": "e951fe42-8684-47f9-b789-e632cf793966",
+      "name": "Gabung Jadi 1",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "5001998093",
+        "text": "=📊 *Laporan Bulanan*  \n🗓️ {{$json.Bulan}} {{$json.Tahun}}\n\n━━━━━━━━━━━━━━\n\n✅ *Jumlah Laporan*  \n{{$json.Jumlah_Laporan}}\n\n📦 *Total Penjualan*  \n{{$json.Total_Penjualan_Unit}} unit\n\n💰 *Total Pendapatan*  \nRp{{$json.Total_Pendapatan_IDR}}\n\n📈 *Rata-rata Penjualan*  \n{{$json.Rata_Rata_Penjualan_Per_Laporan}} unit / laporan\n\n━━━━━━━━━━━━━━\n\n📎 *Laporan Detail:*  \nhttps://docs.google.com/spreadsheets/d/1XgSB7caGKoqvUDOu00fJljwLOxscyEmvxuzQWkVJiFU/edit?usp=sharing",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1392,
+        208
+      ],
+      "id": "582e85e2-b4a9-4024-b195-e60c91a3ef0f",
+      "name": "Send a text message",
+      "webhookId": "940f4973-dd2f-4cb5-8977-dcea11d730f4",
+      "credentials": {
+        "telegramApi": {
+          "id": "8g99ErS7vVL5nvf0",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "aprizalrizal52@gmail.com",
+        "subject": "Laporan Keuangan Bulanan",
+        "message": "=<!DOCTYPE html>\n<html lang=\"id\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n\n<style>\nbody{\n    margin:0;\n    padding:0;\n    background:#f4f6f8;\n    font-family:Arial, sans-serif;\n    color:#333333;\n}\n\n.wrapper{\n    max-width:700px;\n    margin:auto;\n    background:#ffffff;\n    box-shadow:0 2px 8px rgba(0,0,0,0.08);\n}\n\n.header{\n    background:#0d47a1;\n    color:#ffffff;\n    text-align:center;\n    padding:25px 20px;\n}\n\n.header h2{\n    margin:0;\n    font-size:26px;\n}\n\n.header p{\n    margin:8px 0 0;\n    font-size:16px;\n}\n\n.content{\n    padding:30px 25px;\n}\n\n.content p{\n    margin:0 0 15px;\n    line-height:1.6;\n}\n\n.metric-box{\n    background:#f8f9fa;\n    border-left:5px solid #1976d2;\n    padding:14px 16px;\n    margin-bottom:12px;\n    border-radius:6px;\n}\n\n.metric{\n    font-size:15px;\n    font-weight:bold;\n}\n\n.highlight{\n    color:#1976d2;\n    font-size:17px;\n}\n\n.links{\n    margin-top:25px;\n    padding-top:18px;\n    border-top:1px solid #dddddd;\n}\n\n.links a{\n    color:#0d47a1;\n    text-decoration:none;\n    font-weight:bold;\n    margin-right:15px;\n}\n\n.footer{\n    background:#f1f3f4;\n    text-align:center;\n    padding:18px;\n    font-size:13px;\n    color:#666666;\n}\n\n@media only screen and (max-width:600px){\n    .content{\n        padding:20px;\n    }\n\n    .header h2{\n        font-size:22px;\n    }\n}\n</style>\n</head>\n\n<body>\n<div class=\"wrapper\">\n\n    <div class=\"header\">\n        <h2>📊 Laporan Bulanan</h2>\n        <p>{{ $json.Bulan }} {{ $json.Tahun }}</p>\n    </div>\n\n    <div class=\"content\">\n\n        <p>Halo Tim,</p>\n\n        <p>\n            Berikut ringkasan laporan bulanan dari data gabungan \n            <strong>Sheet 1, Sheet 2, dan Sheet 3</strong>.\n        </p>\n\n        <div class=\"metric-box\">\n            <div class=\"metric\">✅ Jumlah Laporan:</div>\n            <div class=\"highlight\">{{ $json.Jumlah_Laporan }}</div>\n        </div>\n\n        <div class=\"metric-box\">\n            <div class=\"metric\">📦 Total Penjualan:</div>\n            <div class=\"highlight\">{{ $json.Total_Penjualan_Unit }} Unit</div>\n        </div>\n\n        <div class=\"metric-box\">\n            <div class=\"metric\">💰 Total Pendapatan:</div>\n            <div class=\"highlight\">Rp{{ $json.Total_Pendapatan_IDR }}</div>\n        </div>\n\n        <div class=\"metric-box\">\n            <div class=\"metric\">📈 Rata-rata Penjualan / Laporan:</div>\n            <div class=\"highlight\">{{ $json.Rata_Rata_Penjualan_Per_Laporan }} Unit</div>\n        </div>\n\n        <div class=\"links\">\n            🔗 \n            <a href=\"https://docs.google.com/spreadsheets/d/1XgSB7caGKoqvUDOu00fJljwLOxscyEmvxuzQWkVJiFU/edit?usp=sharing\" target=\"_blank\">\n                Lihat Master Sheet\n            </a>\n\n            <a href=\"https://docs.google.com/spreadsheets/d/1XgSB7caGKoqvUDOu00fJljwLOxscyEmvxuzQWkVJiFU/edit?usp=sharing\" target=\"_blank\">\n                Lihat Laporan Bulanan\n            </a>\n        </div>\n\n    </div>\n\n    <div class=\"footer\">\n        Email otomatis dibuat oleh sistem n8n • {{ $now }}\n    </div>\n\n</div>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1392,
+        368
+      ],
+      "id": "3af456b4-62dd-4202-b83a-679589347091",
+      "name": "Send a message",
+      "webhookId": "155af1b0-1cd0-4355-9e0b-397f50a347f5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "tBkS4YjW0Jri88ja",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Data Sheet 1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Data Sheet 2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Data Sheet 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Sheet 1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Sheet 2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Data Sheet 3": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Tambah Kolom Sumber",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tambah Kolom Sumber": {
+      "main": [
+        [
+          {
+            "node": "Hapus Duplikat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hapus Duplikat": {
+      "main": [
+        [
+          {
+            "node": "Tulis ke Master Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tulis ke Master Sheet": {
+      "main": [
+        [
+          {
+            "node": "Gabung Jadi 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Laporan": {
+      "main": [
+        [
+          {
+            "node": "Laporan Bulanan",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Hapus Duplikat1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hapus Duplikat1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Tambah Kolom Sumber1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tambah Kolom Sumber1": {
+      "main": [
+        [
+          {
+            "node": "Tulis ke Master Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gabung Jadi 1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Gabung Jadi 1": {
+      "main": [
+        [
+          {
+            "node": "Generate Laporan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6fca155f-2e4d-4067-8187-ed5db894da33",
+  "meta": {
+    "instanceId": "90878207735c29d8d25f252dc76fe738a383a52987abadf51e7fc923095cafc4"
+  },
+  "id": "NKFqSXbB6xZ6Ra9Z",
+  "tags": []
+}
